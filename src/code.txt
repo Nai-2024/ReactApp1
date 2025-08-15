@@ -1,0 +1,118 @@
+
+
+----- List.jsx -----
+
+
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { fruits, vegetables, otherItems, categories } from "./data.js";
+
+function List() {
+  
+  const [selectedCategory, setSelectedCategory] = useState("Fruits");
+  const [cart, setCart] = useState([]);
+  const navigate = useNavigate();
+
+
+  // Find the selected category's items
+  let itemsToRender = [];
+
+  if (selectedCategory === "Fruits") {
+    itemsToRender = fruits;
+  } else if (selectedCategory === "Vegetables") {
+    itemsToRender = vegetables;
+  } else if (selectedCategory === "Other Items") {
+    itemsToRender = otherItems;
+  } else if (selectedCategory === "All") {
+    itemsToRender = [...fruits, ...vegetables, ...otherItems];
+  } else {
+    itemsToRender = []; // fallback if category not found
+  }
+
+  return (
+    <div className="container-fluid px-2">
+      {/*Header section*/}
+      <div
+        className="text-white py-3 mb-3 mt-3 d-flex justify-content-between align-items-center px-3 position-relative"
+        style={{ background: "#973DB8" }}
+      >
+        {/*Grocery Store Name*/}
+        <h1 className="mb-0">Nai Grocery Store</h1>
+        {/*Cart section*/}
+        <div
+          className="position-relative"
+          style={{ right: "80px", top: "6px", cursor: "pointer" }}
+          onClick={() => navigate("/cart", { state: { cart } })}
+>
+          <i className="bi bi-cart-fill fs-3"></i>
+          <span className="position-absolute top-0 translate-middle badge rounded-pill">
+             <span className="text-white fw-bold me-4"> {cart.length}</span>
+            <span className="visually-hidden">cart items</span>
+          </span>
+        </div>
+      </div>
+      <div></div>
+
+      <div className="row">
+        {/* Left Column: Buttons */}
+        <div className="col-2 d-flex flex-column">
+          <button
+            className="btn btn-primary mb-2"
+            onClick={() => setSelectedCategory("All")}
+          >
+            Show All
+          </button>
+          {categories.map((cat) => (
+            <button
+              type="button"
+              className="btn btn-primary mb-2"
+              key={cat.title}
+              onClick={() => setSelectedCategory(cat.title)}
+            >
+              {cat.title}
+            </button>
+          ))}
+        </div>
+
+        {/* Right Column: Table */}
+
+        <div className="col-10">
+          <table className="table table-striped table-bordered">
+            <thead className="table-dark">
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Calories</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {itemsToRender.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.id}</td>
+                  <td>{item.name}</td>
+                  <td>{item.calories}</td>
+                  <td className="d-flex justify-content-between align-items-center">
+                    <span>${item.price}</span>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary me-2"
+                      onClick={() => setCart([...cart, item])}
+                    >
+                      Add To Card
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default List;
+
+----------------------
+
